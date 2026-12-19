@@ -1,3 +1,4 @@
+<script>
 const API_URL =
   "https://sd-ai-backend.YOUR-SUBDOMAIN.workers.dev/chat";
 
@@ -18,25 +19,20 @@ function addMessage(text, type) {
 
 async function sendMessage() {
   const text = promptBox.value.trim();
-
   if (!text || busy) return;
 
   welcome.style.display = "none";
   addMessage(text, "user");
-
   promptBox.value = "";
   busy = true;
 
   addMessage("SD AI is thinking...", "assistant");
-
   const loadingMessage = messages.lastElementChild;
 
   try {
     const response = await fetch(API_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ message: text })
     });
 
@@ -46,12 +42,10 @@ async function sendMessage() {
       throw new Error(data.error || "Request failed");
     }
 
-    loadingMessage.textContent =
-      data.reply || "I couldn't generate a response.";
-
+    loadingMessage.textContent = data.reply || "No response received.";
   } catch (error) {
     loadingMessage.textContent =
-      "Sorry! Something went wrong: " + error.message;
+      "Something went wrong: " + error.message;
   }
 
   busy = false;
@@ -67,8 +61,11 @@ function handleKey(event) {
 
 function newChat() {
   if (busy) return;
-
   messages.innerHTML = "";
   welcome.style.display = "block";
   promptBox.value = "";
 }
+</script>
+
+</body>
+</html>
