@@ -1,13 +1,74 @@
- sendMessage();
-      }
+const API_URL =
+  "https://sd-ai-backend.YOUR-SUBDOMAIN.workers.dev/chat";
+
+const promptBox = document.getElementById("prompt");
+const messages = document.getElementById("messages");
+const welcome = document.getElementById("welcome");
+const chat = document.getElementById("chat");
+
+let busy = false;
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  messages.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendMessage() {
+  const text = promptBox.value.trim();
+
+  if (!text || busy) return;
+
+  welcome.style.display = "none";
+  addMessage(text, "user");
+
+  promptBox.value = "";
+  busy = true;
+
+  addMessage("SD AI is thinking...", "assistant");
+
+  const loadingMessage = messages.lastElementChild;
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message: text })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Request failed");
     }
 
-    function newChat() {
-      messages.innerHTML = "";
-      welcome.style.display = "block";
-      promptBox.value = "";
-    }
-  </script>
+    loadingMessage.textContent =
+      data.reply || "I couldn't generate a response.";
 
-</body>
-</html>
+  } catch (error) {
+    loadingMessage.textContent =
+      "Sorry! Something went wrong: " + error.message;
+  }
+
+  busy = false;
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function handleKey(event) {
+  if (event.key === "Enter" && !event.shiftKey) {
+    event.preventDefault();
+    sendMessage();
+  }
+}
+
+function newChat() {
+  if (busy) return;
+
+  messages.innerHTML = "";
+  welcome.style.display = "block";
+  promptBox.value = "";
+}
